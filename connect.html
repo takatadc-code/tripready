@@ -14,14 +14,25 @@
   body { font-family: -apple-system, "Hiragino Sans", sans-serif; color: #111827; margin: 0; padding: 48px 24px; max-width: 480px; margin-inline: auto; line-height: 1.7; }
   h1 { font-size: 1.35rem; line-height: 1.5; margin: 0 0 12px; }
   a.btn { display: block; background: #0E7490; color: #fff; text-align: center; text-decoration: none; font-weight: 800; border-radius: 12px; padding: 16px; margin: 28px 0 20px; }
+  h2 { font-size: 1.1rem; line-height: 1.5; margin: 28px 0 4px; }
+  h2 + .btn, .small + .btn { margin-top: 12px; }
+  a.sub { background: #fff; color: #0E7490; border: 1.5px solid #0E7490; padding: 14px; }
   .small { font-size: .9rem; color: #4B5563; }
 </style>
 </head>
 <body>
 <main id="go" hidden>
   <h1>TripReady で、接続の内容を確認してください</h1>
-  <p>アプリを開き、見張ってもらう旅行を選びます。</p>
   <p>ご自分で始めた接続でなければ、開かずにこのページを閉じてください。人から送られてきたリンクの場合も同じです。</p>
+  <!-- Muse のアプリのサインインは、このブラウザには引き継がれない。していないと、許可のあとに接続が仕上がらない（2026-12-30 実機で確認）。
+       ?nr=1 は、Muse のアプリへ切り替わらずにこのブラウザで開くための印 -->
+  <div id="muse" hidden>
+    <h2>1. このブラウザで Muse にサインイン</h2>
+    <p class="small">Muse アプリとは別に必要です。Safari など、ふだんお使いのブラウザで行ってください。済んでいれば、2へ進んでください。</p>
+    <a class="btn sub" href="https://muse.ai/?nr=1" target="_blank" rel="noopener noreferrer">Muse（muse.ai）を開く</a>
+    <p class="small">Meta 社のサイトが開きます。TripReady が Muse のパスワードをお聞きすることはありません。TripReady は Meta 社と提携していません。</p>
+    <h2>2. このタブに戻り、TripReady で旅行を選ぶ</h2>
+  </div>
   <a class="btn" id="open">TripReady を開く</a>
   <p class="small">TripReady の入った iPhone で開いてください。15分を過ぎると、最初からやり直しになります。</p>
 </main>
@@ -30,9 +41,10 @@
   <p>AIアシスタントで TripReady との接続を始めた方のためのページです。この機能は、いま一部の方だけで試しています。</p>
 </main>
 <script>
-  var m = /^#rid=([0-9a-f]{64})$/.exec(location.hash);
+  var m = /^#rid=([0-9a-f]{64})(?:&p=(muse|dots|other))?$/.exec(location.hash);
   if (m) {
     document.getElementById('open').href = 'tripready://agent/authorize?rid=' + m[1];
+    document.getElementById('muse').hidden = m[2] !== 'muse';
     document.getElementById('go').hidden = false;
     document.getElementById('no').hidden = true;
   }
