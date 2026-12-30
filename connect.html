@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<!-- AIアシスタントから TripReady へ許可をもらいに来た人の中継ページ。
+     受付番号は # の後ろにあり、このページを置いている会社へは送られない。
+     外の部品（計測・フォント・画像）を足さないこと。番号が漏れる道になる。 -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>TripReady：接続の許可</title>
+<style>
+  body { font-family: -apple-system, "Hiragino Sans", sans-serif; color: #111827; margin: 0; padding: 48px 24px; max-width: 480px; margin-inline: auto; line-height: 1.7; }
+  h1 { font-size: 1.35rem; line-height: 1.5; margin: 0 0 12px; }
+  a.btn { display: block; background: #0E7490; color: #fff; text-align: center; text-decoration: none; font-weight: 800; border-radius: 12px; padding: 16px; margin: 28px 0 20px; }
+  .small { font-size: .9rem; color: #4B5563; }
+</style>
+</head>
+<body>
+<main id="go" hidden>
+  <h1>TripReady で、接続の内容を確認してください</h1>
+  <p>アプリを開き、見張ってもらう旅行を選びます。</p>
+  <p>ご自分で始めた接続でなければ、開かずにこのページを閉じてください。人から送られてきたリンクの場合も同じです。</p>
+  <a class="btn" id="open">TripReady を開く</a>
+  <p class="small">TripReady の入った iPhone で開いてください。15分を過ぎると、最初からやり直しになります。</p>
+</main>
+<main id="no">
+  <h1>このページだけでは始められません</h1>
+  <p>AIアシスタントで TripReady との接続を始めた方のためのページです。この機能は、いま一部の方だけで試しています。</p>
+</main>
+<script>
+  var m = /^#rid=([0-9a-f]{64})$/.exec(location.hash);
+  if (m) {
+    document.getElementById('open').href = 'tripready://agent/authorize?rid=' + m[1];
+    document.getElementById('go').hidden = false;
+    document.getElementById('no').hidden = true;
+  }
+</script>
+</body>
+</html>
