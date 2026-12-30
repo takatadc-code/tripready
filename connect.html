@@ -22,19 +22,23 @@
 </head>
 <body>
 <main id="go" hidden>
-  <h1>TripReady で、接続の内容を確認してください</h1>
+  <h1 id="h1">TripReady で、接続の内容を確認してください</h1>
   <p>ご自分で始めた接続でなければ、開かずにこのページを閉じてください。人から送られてきたリンクの場合も同じです。</p>
   <!-- Muse のアプリのサインインは、このブラウザには引き継がれない。していないと、許可のあとに接続が仕上がらない（2026-12-30 実機で確認）。
+       2は、1のどちらかを押すまで出さない（同時に出すと、1を読み飛ばして失敗する。2026-12-30 実機で2回）。
        ?nr=1 は、Muse のアプリへ切り替わらずにこのブラウザで開くための印 -->
   <div id="muse" hidden>
     <h2>1. このブラウザで Muse にサインイン</h2>
-    <p class="small">Muse アプリとは別に必要です。Safari など、ふだんお使いのブラウザで行ってください。済んでいれば、2へ進んでください。</p>
-    <a class="btn sub" href="https://muse.ai/?nr=1" target="_blank" rel="noopener noreferrer">Muse（muse.ai）を開く</a>
+    <p class="small">Muse アプリとは別に必要です。サインインしていないと、最後にエラーになります。済んだら、このタブに戻ってください。ここから許可まで、15分以内にお願いします。</p>
+    <a class="btn" id="signin" href="https://muse.ai/?nr=1" target="_blank" rel="noopener noreferrer">Muse（muse.ai）を開く</a>
     <p class="small">Meta 社のサイトが開きます。TripReady が Muse のパスワードをお聞きすることはありません。TripReady は Meta 社と提携していません。</p>
-    <h2>2. このタブに戻り、TripReady で旅行を選ぶ</h2>
+    <a class="btn sub" id="done" href="#" role="button">サインインしてあるので、次へ</a>
   </div>
-  <a class="btn" id="open">TripReady を開く</a>
-  <p class="small">TripReady の入った iPhone で開いてください。15分を過ぎると、最初からやり直しになります。</p>
+  <div id="step2">
+    <h2 id="h2" hidden>2. TripReady で旅行を選ぶ</h2>
+    <a class="btn" id="open">TripReady を開く</a>
+    <p class="small">TripReady の入った iPhone で開いてください。15分を過ぎると、最初からやり直しになります。</p>
+  </div>
 </main>
 <main id="no">
   <h1>このページだけでは始められません</h1>
@@ -44,7 +48,16 @@
   var m = /^#rid=([0-9a-f]{64})(?:&p=(muse|dots|other))?$/.exec(location.hash);
   if (m) {
     document.getElementById('open').href = 'tripready://agent/authorize?rid=' + m[1];
-    document.getElementById('muse').hidden = m[2] !== 'muse';
+    if (m[2] === 'muse') {
+      var next = function () { document.getElementById('step2').hidden = false; };
+      document.getElementById('muse').hidden = document.getElementById('h2').hidden = false;
+      document.getElementById('step2').hidden = true;
+      document.getElementById('h1').textContent = 'Muse と TripReady をつなぐ準備';
+      document.getElementById('signin').addEventListener('click', next);
+      document.getElementById('done').addEventListener('click', function (e) {
+        e.preventDefault(); next(); document.getElementById('step2').scrollIntoView({ behavior: 'smooth' });
+      });
+    }
     document.getElementById('go').hidden = false;
     document.getElementById('no').hidden = true;
   }
